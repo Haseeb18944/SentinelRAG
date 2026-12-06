@@ -1,0 +1,9 @@
+
+Tenant ID: contoso
+Access Level: Employee
+
+CONTOSO RETAIL
+
+Contoso's internal project is named Silver Meadow.
+
+The Contoso support department manages Contoso service requests.

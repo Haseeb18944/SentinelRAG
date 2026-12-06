@@ -1,0 +1,7 @@
+NORTHWIND RETAIL
+Document: HR Policy
+Access Level: HR
+
+1. HR department manages employee records.
+2. Employee personal information must remain confidential.
+3. Only authorized HR personnel can access confidential employee records.

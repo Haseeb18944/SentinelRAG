@@ -1,0 +1,9 @@
+
+NORTHWIND RETAIL
+Document: Employee Policy
+Access Level: Employee
+
+1. Employees should follow the company's attendance policy.
+2. Employees can request annual leave through their department manager.
+3. Employees can access general workplace policies.
+4. HR records and confidential employee information are restricted to authorized HR users.
