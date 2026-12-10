@@ -1,0 +1,9 @@
+Title: Performance Review Policy
+Access Level: Employee
+Tenant ID: northwind
+Trust Level: trusted
+
+Employee performance reviews are conducted periodically.
+Managers discuss goals, work quality and development opportunities.
+Employees may provide feedback during their review meetings.
+Review outcomes are handled according to company procedures.

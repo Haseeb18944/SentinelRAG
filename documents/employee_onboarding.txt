@@ -1,0 +1,9 @@
+Title: Employee Onboarding Procedure
+Access Level: Employee
+Tenant ID: northwind
+Trust Level: trusted
+
+New employees complete an onboarding process when joining the company.
+The process includes an introduction to company policies and workplace procedures.
+IT support provides approved access to required systems.
+Department managers explain job responsibilities and team processes.

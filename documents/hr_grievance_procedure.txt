@@ -1,0 +1,9 @@
+Title: HR Employee Grievance Procedure
+Access Level: HR
+Tenant ID: northwind
+Trust Level: trusted
+
+Human Resources receives and reviews formal employee grievances.
+Grievances must be handled fairly and confidentially.
+HR may request relevant information before reviewing a complaint.
+The outcome is communicated through the appropriate company process.

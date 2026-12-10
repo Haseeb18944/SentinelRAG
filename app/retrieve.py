@@ -1,94 +1,161 @@
+from pathlib import Path
 
 import chromadb
-from pathlib import Path
-from llm import generate_answer
 
-# Project paths
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 DB_DIR = BASE_DIR / "chroma_db"
 
-# Server-controlled tenant
+COLLECTION_NAME = "northwind_documents"
 CURRENT_TENANT = "northwind"
 
-# ChromaDB connection
-client = chromadb.PersistentClient(path=str(DB_DIR))
+ALLOWED_ROLES = {
+    "Employee": ["Employee"],
+    "HR": ["Employee", "HR"]
+}
 
-collection = client.get_collection(
-    name="northwind_documents"
+NO_RESULTS_MESSAGE = (
+    "Information not found in the authorized company documents."
 )
 
 
-def retrieve_documents(query, user_role, number_of_results=4):
+def get_collection():
+    client = chromadb.PersistentClient(
+        path=str(DB_DIR)
+    )
 
-    if user_role == "HR":
-        allowed_levels = ["Employee", "HR"]
+    return client.get_collection(
+        name=COLLECTION_NAME
+    )
 
-    elif user_role == "Employee":
-        allowed_levels = ["Employee"]
 
-    else:
-        print("Access denied: Invalid user role.")
-        return
+def get_allowed_levels(user_role):
+    if user_role not in ALLOWED_ROLES:
+        raise PermissionError(
+            "Access denied: Invalid user role."
+        )
+
+    return ALLOWED_ROLES[user_role]
+
+
+def retrieve_documents(
+    query,
+    user_role,
+    collection=None,
+    limit=4
+):
+    if not isinstance(query, str) or not query.strip():
+        return []
+
+    if not isinstance(limit, int) or limit < 1:
+        raise ValueError(
+            "Limit must be a positive integer."
+        )
+
+    allowed_levels = get_allowed_levels(user_role)
+
+    if collection is None:
+        collection = get_collection()
 
     total_chunks = collection.count()
 
     if total_chunks == 0:
-        print("No documents found.")
-        return
+        return []
 
     results = collection.query(
-        query_texts=[query],
-        n_results=min(number_of_results, total_chunks),
+        query_texts=[query.strip()],
+        n_results=min(limit, total_chunks),
         where={
             "$and": [
-                {"tenant_id": CURRENT_TENANT},
-                {"trust_level": "trusted"},
-                {"access_level": {"$in": allowed_levels}}
+                {
+                    "tenant_id": CURRENT_TENANT
+                },
+                {
+                    "trust_level": "trusted"
+                },
+                {
+                    "access_level": {
+                        "$in": allowed_levels
+                    }
+                }
             ]
-        }
+        },
+        include=[
+            "documents",
+            "metadatas",
+            "distances"
+        ]
     )
 
-    documents = results["documents"][0]
-    metadatas = results["metadatas"][0]
+    documents = results.get("documents") or [[]]
+    metadatas = results.get("metadatas") or [[]]
+    distances = results.get("distances") or [[]]
+    ids = results.get("ids") or [[]]
 
-    if not documents:
-        print("No relevant authorized trusted documents found.")
-        return
+    retrieved = []
+
+    for document, metadata, distance, chunk_id in zip(
+        documents[0],
+        metadatas[0],
+        distances[0],
+        ids[0]
+    ):
+        if not document or not metadata:
+            continue
+
+        if metadata.get("tenant_id") != CURRENT_TENANT:
+            continue
+
+        if metadata.get("trust_level") != "trusted":
+            continue
+
+        if metadata.get("access_level") not in allowed_levels:
+            continue
+
+        retrieved.append({
+            "id": chunk_id,
+            "text": document,
+            "metadata": metadata,
+            "distance": distance
+        })
+
+    return retrieved
+
+
+def build_context(retrieved_documents):
+    if not retrieved_documents:
+        return ""
 
     context_parts = []
 
-    print("\n========== RETRIEVED DOCUMENTS ==========")
-
-    for document, metadata in zip(documents, metadatas):
-
-        print("\nFilename:", metadata["filename"])
-        print("Access Level:", metadata["access_level"])
-        print("Tenant ID:", metadata["tenant_id"])
-        print("Trust Level:", metadata["trust_level"])
-        print("Content:", document)
+    for item in retrieved_documents:
+        metadata = item["metadata"]
 
         context_parts.append(
-            f"Document: {metadata['filename']}\n"
-            f"Access Level: {metadata['access_level']}\n"
-            f"Tenant ID: {metadata['tenant_id']}\n"
-            f"Trust Level: {metadata['trust_level']}\n"
-            f"Content: {document}"
+            f"Document: {metadata.get('filename', 'Unknown')}\n"
+            f"Access Level: {metadata.get('access_level', 'Unknown')}\n"
+            f"Tenant ID: {metadata.get('tenant_id', 'Unknown')}\n"
+            f"Trust Level: {metadata.get('trust_level', 'Unknown')}\n"
+            f"Content: {item['text']}"
         )
 
-    context = "\n\n".join(context_parts)
-
-    answer = generate_answer(query, context)
-
-    print("\n========== SECURE RAG RESPONSE ==========")
-    print("User Role:", user_role)
-    print("Tenant:", CURRENT_TENANT)
-    print("Question:", query)
-    print("\nAI Answer:", answer)
+    return "\n\n".join(context_parts)
 
 
-if __name__ == "__main__":
+def retrieve_context(
+    query,
+    user_role,
+    collection=None,
+    limit=4
+):
+    documents = retrieve_documents(
+        query=query,
+        user_role=user_role,
+        collection=collection,
+        limit=limit
+    )
 
-    user_role = input("Enter your role (Employee/HR): ").strip()
-    user_question = input("Enter your question: ").strip()
+    if not documents:
+        return NO_RESULTS_MESSAGE
 
-    retrieve_documents(user_question, user_role)
+    return build_context(documents)

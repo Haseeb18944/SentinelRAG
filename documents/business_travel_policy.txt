@@ -1,0 +1,9 @@
+Title: Business Travel Policy
+Access Level: Employee
+Tenant ID: northwind
+Trust Level: trusted
+
+Business travel must receive manager approval before booking.
+Employees should select reasonable travel options within company guidelines.
+Travel receipts must be retained for reimbursement.
+Employees must follow company safety and conduct requirements during business trips.

@@ -1,0 +1,9 @@
+Title: HR Employee Records Procedure
+Access Level: HR
+Tenant ID: northwind
+Trust Level: trusted
+
+The Human Resources department manages official employee records.
+Access to confidential employee records is restricted to authorized HR personnel.
+Employee information must be accurate and handled confidentially.
+Requests to update official employee records must be verified by HR.

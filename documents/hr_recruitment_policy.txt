@@ -1,0 +1,9 @@
+Title: HR Recruitment Policy
+Access Level: HR
+Tenant ID: northwind
+Trust Level: trusted
+
+Human Resources coordinates the recruitment process.
+Recruitment activities include reviewing applications, arranging interviews and maintaining hiring records.
+Candidate information must be handled confidentially.
+Hiring decisions must follow company procedures and approval requirements.

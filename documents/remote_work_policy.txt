@@ -1,0 +1,9 @@
+Title: Remote Work Policy
+Access Level: Employee
+Tenant ID: northwind
+Trust Level: trusted
+
+Eligible employees may request permission to work remotely.
+Remote work must be approved by the department manager.
+Employees working remotely must remain available during agreed working hours.
+Company devices and information must be protected while working outside the office.

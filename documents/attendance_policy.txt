@@ -1,0 +1,9 @@
+Title: Attendance Policy
+Access Level: Employee
+Tenant ID: northwind
+Trust Level: trusted
+
+Employees are expected to follow their assigned working hours.
+Attendance must be recorded through the company's approved attendance system.
+Employees should inform their department manager if they expect to arrive late.
+Repeated unexplained absences may be referred to Human Resources.

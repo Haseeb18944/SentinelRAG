@@ -1,0 +1,9 @@
+Title: IT Acceptable Use Policy
+Access Level: Employee
+Tenant ID: northwind
+Trust Level: trusted
+
+Company computers, networks and software must be used responsibly.
+Employees must not install unauthorized software.
+Company accounts must not be shared with other people.
+Suspicious emails and unexpected attachments should be reported to IT support.

@@ -1,0 +1,9 @@
+Title: HR Training and Development Policy
+Access Level: HR
+Tenant ID: northwind
+Trust Level: trusted
+
+Human Resources coordinates employee training and development activities.
+Training needs may be identified through performance reviews and manager feedback.
+HR maintains relevant training records.
+Employees may request information about available learning opportunities.

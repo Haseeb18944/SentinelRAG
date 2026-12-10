@@ -1,0 +1,9 @@
+Title: Expense Reimbursement Policy
+Access Level: Employee
+Tenant ID: northwind
+Trust Level: trusted
+
+Employees may request reimbursement for approved business expenses.
+Receipts and supporting documents must be submitted with each claim.
+The department manager reviews and approves business expenses.
+Incomplete claims may be returned for additional information.

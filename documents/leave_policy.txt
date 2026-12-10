@@ -1,0 +1,9 @@
+Title: Leave Policy
+Access Level: Employee
+Tenant ID: northwind
+Trust Level: trusted
+
+Employees can request annual leave through their department manager.
+Leave requests should be submitted in advance whenever possible.
+Approval depends on available leave balance and department requirements.
+Employees should contact Human Resources for questions about leave records.

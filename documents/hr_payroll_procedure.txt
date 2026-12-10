@@ -1,0 +1,9 @@
+Title: HR Payroll Procedure
+Access Level: HR
+Tenant ID: northwind
+Trust Level: trusted
+
+The Human Resources and authorized payroll personnel coordinate employee payroll records.
+Payroll information is confidential and must only be accessed by authorized staff.
+Changes to employee payroll details must be verified before processing.
+Payroll questions should be directed to the authorized HR team.

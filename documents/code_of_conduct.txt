@@ -1,0 +1,9 @@
+Title: Employee Code of Conduct
+Access Level: Employee
+Tenant ID: northwind
+Trust Level: trusted
+
+All employees must behave professionally and respectfully.
+Discrimination, harassment, bullying and misuse of company resources are prohibited.
+Employees should report workplace misconduct through the approved reporting process.
+Every employee is responsible for protecting company information.

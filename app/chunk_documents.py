@@ -1,89 +1,147 @@
 
 from pathlib import Path
 
-documents_folder = Path(__file__).parent.parent / "documents"
+from read_documents import read_documents
 
-chunk_size = 200
-all_chunks = []
 
-for file_path in documents_folder.glob("*.txt"):
+CHUNK_SIZE = 200
+CHUNK_OVERLAP = 40
 
-    content = file_path.read_text(encoding="utf-8")
 
-    access_level = "Unknown"
-    tenant_id = "northwind"
-    trust_level = "trusted"
+def split_text_into_chunks(
+    text,
+    chunk_size=CHUNK_SIZE,
+    overlap=CHUNK_OVERLAP
+):
+    if not text or not text.strip():
+        return []
 
-    # Read document metadata
-    for line in content.splitlines():
+    if chunk_size <= 0:
+        raise ValueError("Chunk size must be greater than zero.")
 
-        if line.startswith("Access Level:"):
-            access_level = line.split(":", 1)[1].strip()
+    if overlap < 0 or overlap >= chunk_size:
+        raise ValueError(
+            "Overlap must be zero or smaller than chunk size."
+        )
 
-        elif line.startswith("Tenant ID:"):
-            tenant_id = line.split(":", 1)[1].strip().lower()
-
-        elif line.startswith("Trust Level:"):
-            trust_level = line.split(":", 1)[1].strip().lower()
-
-    lines = [
-        line.strip()
-        for line in content.splitlines()
-        if line.strip()
-    ]
+    text = " ".join(text.split())
 
     chunks = []
-    current_chunk = ""
+    start = 0
+    text_length = len(text)
 
-    for line in lines:
+    while start < text_length:
+        end = min(start + chunk_size, text_length)
 
-        if len(line) > chunk_size:
+        if end < text_length:
+            boundary = text.rfind(" ", start, end)
 
-            if current_chunk:
-                chunks.append(current_chunk)
-                current_chunk = ""
+            if boundary > start:
+                end = boundary
 
-            chunks.append(line)
-            continue
+        chunk = text[start:end].strip()
 
-        if len(current_chunk) + len(line) + 1 <= chunk_size:
+        if chunk:
+            chunks.append(chunk)
 
-            current_chunk += ("\n" if current_chunk else "") + line
+        if end >= text_length:
+            break
 
-        else:
+        next_start = end - overlap
 
-            if current_chunk:
-                chunks.append(current_chunk)
+        if next_start <= start:
+            next_start = end
 
-            current_chunk = line
+        start = next_start
 
-    if current_chunk:
-        chunks.append(current_chunk)
-
-    for chunk_number, chunk in enumerate(chunks, start=1):
-
-        all_chunks.append({
-            "chunk_id": f"{file_path.stem}_{chunk_number}",
-            "text": chunk,
-            "metadata": {
-                "filename": file_path.name,
-                "access_level": access_level,
-                "tenant_id": tenant_id,
-                "trust_level": trust_level
-            }
-        })
+    return chunks
 
 
-print("\n========== INGESTION RESULT ==========")
-print("Total documents:", len(list(documents_folder.glob("*.txt"))))
-print("Total chunks:", len(all_chunks))
+def chunk_documents(documents=None):
+    if documents is None:
+        documents = read_documents()
 
-for item in all_chunks:
+    all_chunks = []
 
-    print("\nChunk ID:", item["chunk_id"])
-    print("Filename:", item["metadata"]["filename"])
-    print("Access Level:", item["metadata"]["access_level"])
-    print("Tenant ID:", item["metadata"]["tenant_id"])
-    print("Trust Level:", item["metadata"]["trust_level"])
-    print("Text:", item["text"])
-    print("-------------------------------------")
+    for document in documents:
+
+        filename = document["filename"]
+        content = document.get(
+            "content",
+            document.get("text", "")
+        )
+
+        metadata = {
+            "filename": filename,
+            "title": document.get(
+                "title",
+                Path(filename).stem
+            ),
+            "access_level": document.get(
+                "access_level",
+                "Unknown"
+            ),
+            "tenant_id": document.get(
+                "tenant_id",
+                "unknown"
+            ),
+            "trust_level": document.get(
+                "trust_level",
+                "untrusted"
+            ),
+        }
+
+        # Invalid access levels must never receive normal access.
+        if metadata["access_level"] not in {"Employee", "HR"}:
+            metadata["access_level"] = "Unknown"
+
+        if metadata["trust_level"] not in {
+            "trusted",
+            "untrusted",
+        }:
+            metadata["trust_level"] = "untrusted"
+
+        if not metadata["tenant_id"]:
+            metadata["tenant_id"] = "unknown"
+
+        text_chunks = split_text_into_chunks(content)
+
+        filename_stem = Path(filename).stem
+
+        for index, text_chunk in enumerate(
+            text_chunks,
+            start=1
+        ):
+            chunk_id = f"{filename_stem}_{index}"
+
+            all_chunks.append({
+                "id": chunk_id,
+                "text": text_chunk,
+                "document": text_chunk,
+                "metadata": metadata.copy(),
+            })
+
+    return all_chunks
+
+
+def create_chunks(documents=None):
+    return chunk_documents(documents)
+
+
+if __name__ == "__main__":
+    chunks = chunk_documents()
+
+    print("\nSentinelRAG Document Chunking")
+    print("----------------------------")
+    print(f"Total chunks created: {len(chunks)}")
+
+    for chunk in chunks:
+        metadata = chunk["metadata"]
+
+        print(
+            f"{chunk['id']} | "
+            f"{metadata['filename']} | "
+            f"{metadata['access_level']} | "
+            f"{metadata['tenant_id']} | "
+            f"{metadata['trust_level']}"
+        )
