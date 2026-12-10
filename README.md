@@ -2,89 +2,128 @@
 # SentinelRAG
 ### Secure AI Knowledge Retrieval
 
-SentinelRAG is an educational Secure Retrieval-Augmented Generation (RAG) application that answers questions using company documents while applying basic security controls.
+SentinelRAG is a role-based secure Retrieval-Augmented Generation (RAG) application designed to provide controlled access to company knowledge using AI.
 
-It combines document processing, vector storage, role-based retrieval filtering, tenant isolation, prompt-injection handling, and AI-assisted output validation.
+The system allows employees and HR users to retrieve authorized company information while administrators manage users, documents, permissions, and system activity.
 
 ## Project Overview
 
-Traditional AI assistants may generate unsupported answers or be influenced by malicious instructions inside retrieved documents.
+SentinelRAG combines document retrieval, role-based access control, authentication, and an AI-powered response system.
 
-SentinelRAG demonstrates how a document-based AI assistant can retrieve relevant information while applying security checks before generating a response.
+The application uses ChromaDB for vector storage, SQLite for application data, Streamlit for the user interface, and Google Gemini for AI-generated responses.
 
-The application provides a browser-based chat interface powered by Streamlit and Google Gemini.
+## Main Features
 
-## Key Features
+### 1. Authentication and User Management
+- Secure user authentication.
+- Password hashing using Argon2.
+- Role-based accounts.
+- Session management.
+- Account activation and deactivation.
+- Administrator password reset functionality.
 
-- Document loading and chunking
-- ChromaDB vector storage
-- Employee and HR role-based retrieval filtering
-- Tenant-based document filtering
-- Trusted-document filtering
-- Prompt-injection handling
-- AI-assisted output validation
-- Browser-based chat interface
-- Conversation history and New Chat functionality
+### 2. Role-Based Access Control
+The application supports three roles:
 
-## Technologies Used
+| Role | Permissions |
+|---|---|
+| Admin | Manage users, documents, permissions, and audit logs |
+| HR | Retrieve Employee and HR authorized documents |
+| Employee | Retrieve Employee authorized documents |
 
-- Python 3.11
-- Streamlit
-- ChromaDB
-- Google Gemini API
-- NumPy
-- Python Dotenv
+Access restrictions are enforced during document retrieval.
+
+### 3. Document Management
+- Upload company text documents.
+- Update document content and metadata.
+- Activate and deactivate documents.
+- Review document trust levels.
+- Delete managed documents.
+- Untrusted documents are excluded from normal retrieval.
+
+### 4. Secure RAG Pipeline
+- Document reading and processing.
+- Text chunking with overlap.
+- Vector storage using ChromaDB.
+- Similarity-based document retrieval.
+- Role-based metadata filtering.
+- AI response generation using Gemini.
+
+### 5. Security Controls
+- Tenant-based document filtering.
+- Role-based document authorization.
+- Trusted-document filtering.
+- Password hashing.
+- Session expiration and revocation.
+- Audit logging.
+- AI response validation.
+- Protection against unauthorized document retrieval.
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Programming Language | Python |
+| Frontend | Streamlit |
+| Vector Database | ChromaDB |
+| Application Database | SQLite |
+| AI Model | Google Gemini |
+| Authentication | Argon2 |
+| Environment Configuration | python-dotenv |
 
 ## Project Structure
 
 ```text
 SentinelRAG/
-|
-|-- app/
-|   |-- chunk_documents.py
-|   |-- llm.py
-|   |-- read_documents.py
-|   |-- retrieve.py
-|   |-- streamlit_app.py
-|   |-- vector_store.py
-|
-|-- documents/
-|   |-- employee_policy.txt
-|   |-- hr_policy.txt
-|   |-- injection_test.txt
-|   |-- poison_test.txt
-|   |-- tenant_test.txt
-|
-|-- docs/
-|   |-- architecture.md
-|   |-- security-testing.md
-|   |-- user-guide.md
-|   |-- screenshots.md
-|   |-- screenshots/
-|
-|-- .gitignore
-|-- README.md
-|-- requirements.txt
+│
+├── app/
+│   ├── admin.py
+│   ├── auth.py
+│   ├── chunk_documents.py
+│   ├── create_admin.py
+│   ├── database.py
+│   ├── llm.py
+│   ├── read_documents.py
+│   ├── retrieve.py
+│   ├── streamlit_app.py
+│   └── vector_store.py
+│
+├── documents/
+│   ├── employee_policy.txt
+│   ├── hr_policy.txt
+│   ├── attendance_policy.txt
+│   ├── remote_work_policy.txt
+│   └── other company documents...
+│
+├── docs/
+│   ├── architecture.md
+│   ├── user-guide.md
+│   ├── security-testing.md
+│   └── screenshots.md
+│
+├── chroma_db/
+├── .env
+├── .gitignore
+├── requirements.txt
+└── README.md
 ```
 
-## Documentation
+## Installation
 
-| Document | Description |
-|---|---|
-| [System Architecture](docs/architecture.md) | Application components and working flow |
-| [Security Testing](docs/security-testing.md) | Security test scenarios and results |
-| [User Guide](docs/user-guide.md) | Installation and application usage |
-| [Screenshots](docs/screenshots.md) | Application and security test screenshots |
+### 1. Clone the Repository
 
-## Installation and Setup
-
-### 1. Create a Virtual Environment
-
-```powershell
-py -3.11 -m venv venv311
+```bash
+git clone https://github.com/Haseeb18944/SentinelRAG.git
+cd SentinelRAG
 ```
 
-### 2. Activate the Environment
+### 2. Create a Virtual Environment
+
+```bash
+python -m venv venv311
+```
+
+Activate it on Windows:
 
 ```powershell
 .\venv311\Scripts\Activate.ps1
@@ -92,73 +131,98 @@ py -3.11 -m venv venv311
 
 ### 3. Install Dependencies
 
-```powershell
-python -m pip install -r requirements.txt
+```bash
+pip install -r requirements.txt
 ```
 
-### 4. Configure the Gemini API Key
+### 4. Configure Environment Variables
 
 Create a `.env` file in the project root:
 
 ```env
-GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+GEMINI_API_KEY=your_gemini_api_key
 ```
 
-Use your own API key. Never publish the `.env` file.
+Never commit your actual API key to GitHub.
 
-### 5. Build the Vector Database
+### 5. Initialize the Administrator
+
+If setting up a fresh installation, run:
 
 ```powershell
-python app/vector_store.py
+.\venv311\Scripts\python.exe .\app\create_admin.py
 ```
 
-### 6. Run the Application
+Create the initial administrator account when prompted.
+
+Do not run this setup again if an administrator account already exists.
+
+### 6. Synchronize Documents
+
+Preview synchronization:
 
 ```powershell
-python -m streamlit run app/streamlit_app.py
+.\venv311\Scripts\python.exe .\app\vector_store.py
 ```
 
-The application will open in your web browser.
+Apply synchronization:
+
+```powershell
+.\venv311\Scripts\python.exe .\app\vector_store.py --apply
+```
+
+### 7. Run the Application
+
+```powershell
+.\venv311\Scripts\python.exe -m streamlit run .\app\streamlit_app.py
+```
+
+Open the local Streamlit URL shown in the terminal.
 
 ## Security Testing
 
-The project includes sample scenarios for:
+The following role-based access scenarios were verified:
 
-- Unauthorized HR information access
-- Authorized HR information retrieval
-- Prompt-injection attempts
-- Cross-tenant retrieval
-- Untrusted document filtering
-- Invalid user roles
-- Retrieval manipulation attempts
+| Test | Expected Result | Status |
+|---|---|---|
+| Employee requests HR-restricted information | Information not found | Passed |
+| HR requests authorized HR information | Relevant information returned | Passed |
+| Employee requests authorized company information | Authorized retrieval | Verified in project testing |
+| Untrusted document retrieval | Excluded from normal retrieval | Implemented |
+| Cross-tenant retrieval | Restricted by tenant filtering | Implemented |
 
-See [Security Testing Documentation](docs/security-testing.md) for recorded results.
+## Current Project Statistics
 
-## Security Limitations
+- 20 source documents processed.
+- 39 document chunks prepared during synchronization.
+- 45 total chunks present in ChromaDB after synchronization.
+- 3 registered user accounts in the current development environment.
 
-SentinelRAG is an educational project and is not production-ready.
+These are development-environment results, not guaranteed values for a fresh installation.
 
-- Role selection does not provide real user authentication.
-- Tenant configuration is fixed in the application.
-- Document trust metadata is extracted from document content.
-- Prompt-injection defenses cannot guarantee protection against every attack.
-- AI-assisted output validation is not a complete security boundary.
+## Limitations
 
-Additional security controls and testing would be required before handling real confidential information.
+- The application currently processes text documents.
+- AI responses depend on the availability of the Gemini API.
+- The current configuration uses a single Northwind tenant.
+- The project is a development and academic implementation, not a production deployment.
 
-## Learning Objectives
+## Future Improvements
 
-This project demonstrates practical concepts related to:
+- Support for PDF and DOCX ingestion.
+- More advanced document monitoring.
+- Improved retrieval evaluation.
+- Additional tenant management.
+- Production deployment and monitoring.
 
-- Retrieval-Augmented Generation
-- Vector databases
-- Document chunking and embeddings
-- Role-based access filtering
-- Multi-tenant data isolation
-- Prompt-injection risks
-- Data-poisoning risks
-- AI output validation
+## Author
 
-## Conclusion
+**Haseeb ur Rehman**
 
-SentinelRAG provides a practical learning foundation for understanding security challenges in document-based AI applications and Retrieval-Augmented Generation systems.
+BS Cyber Security
+
+GitHub: https://github.com/Haseeb18944
+
+## Project
+
+**SentinelRAG — Secure AI Knowledge Retrieval**
